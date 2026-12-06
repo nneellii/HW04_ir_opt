@@ -1,0 +1,19 @@
+inc(x: int) returns r: int {
+    r = x + 1;
+}
+
+sum(a: int[], n: int) returns s: int
+requires n >= 0
+ensures s >= 0
+{
+    var i = 0;
+    var next;
+    s = 0;
+    while (i < n) {
+        next = inc(i);
+        s = s + a[i];
+        i = next;
+    }
+    a[0] = s;
+    assert i >= 0;
+}

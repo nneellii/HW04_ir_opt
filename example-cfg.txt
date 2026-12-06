@@ -1,0 +1,125 @@
+
+=== inc: IR до ===
+  00 r@2 = undef
+  01 %t3 = mov x@1
+  02 %t4 = + %t3, 1
+  03 r@2 = mov %t4
+  04 ret r@2
+=== IR после ===
+  00 r@2 = undef
+  01 %t3 = mov x@1
+  02 %t4 = + %t3, 1
+  03 r@2 = mov %t4
+  04 ret r@2
+CFG:
+  B0: r@2 = undef; %t3 = mov x@1; %t4 = + %t3, 1; r@2 = mov %t4; ret r@2 -> 
+Граф конфликтов (временные):
+  %t3: ; цвет 0
+  %t4: ; цвет 0
+Метрики до: {'instructions': 5, 'temporaries': 2, 'colors': 1}
+Метрики после: {'instructions': 5, 'temporaries': 2, 'colors': 1}
+
+=== sum: IR до ===
+  00 s@3 = undef
+  01 %t4 = mov n@2
+  02 %t5 = >= %t4, 0
+  03 assert %t5
+  04 i@6 = mov 0
+  05 next@7 = undef
+  06 s@3 = mov 0
+  07 label L1
+  08 %t8 = mov i@6
+  09 %t9 = mov n@2
+  10 %t10 = < %t8, %t9
+  11 jz L2 %t10
+  12 %t11 = mov i@6
+  13 %t12 = call inc %t11
+  14 next@7 = mov %t12
+  15 %t13 = mov s@3
+  16 %t14 = mov a@1
+  17 %t15 = mov i@6
+  18 %t16 = index %t14, %t15
+  19 %t17 = + %t13, %t16
+  20 s@3 = mov %t17
+  21 %t18 = mov next@7
+  22 i@6 = mov %t18
+  23 jmp L1
+  24 label L2
+  25 %t19 = mov a@1
+  26 %t20 = mov s@3
+  27 %t21 = store %t19, 0, %t20
+  28 a@1 = mov %t21
+  29 %t22 = mov i@6
+  30 %t23 = >= %t22, 0
+  31 assert %t23
+  32 %t24 = mov s@3
+  33 %t25 = >= %t24, 0
+  34 assert %t25
+  35 ret s@3
+=== IR после ===
+  00 s@3 = undef
+  01 %t4 = mov n@2
+  02 %t5 = >= %t4, 0
+  03 assert %t5
+  04 i@6 = mov 0
+  05 next@7 = undef
+  06 s@3 = mov 0
+  07 label L1
+  08 %t8 = mov i@6
+  09 %t9 = mov n@2
+  10 %t10 = < %t8, %t9
+  11 jz L2 %t10
+  12 %t11 = mov i@6
+  13 %t12 = call inc %t11
+  14 next@7 = mov %t12
+  15 %t13 = mov s@3
+  16 %t14 = mov a@1
+  17 %t15 = mov i@6
+  18 %t16 = index %t14, %t15
+  19 %t17 = + %t13, %t16
+  20 s@3 = mov %t17
+  21 %t18 = mov next@7
+  22 i@6 = mov %t18
+  23 jmp L1
+  24 label L2
+  25 %t19 = mov a@1
+  26 %t20 = mov s@3
+  27 %t21 = store %t19, 0, %t20
+  28 a@1 = mov %t21
+  29 %t22 = mov i@6
+  30 %t23 = >= %t22, 0
+  31 assert %t23
+  32 %t24 = mov s@3
+  33 %t25 = >= %t24, 0
+  34 assert %t25
+  35 ret s@3
+CFG:
+  B0: s@3 = undef; %t4 = mov n@2; %t5 = >= %t4, 0; assert %t5; i@6 = mov 0; next@7 = undef; s@3 = mov 0 -> B1
+  B1: label L1; %t8 = mov i@6; %t9 = mov n@2; %t10 = < %t8, %t9; jz L2 %t10 -> B3, B2
+  B2: %t11 = mov i@6; %t12 = call inc %t11; next@7 = mov %t12; %t13 = mov s@3; %t14 = mov a@1; %t15 = mov i@6; %t16 = index %t14, %t15; %t17 = + %t13, %t16; s@3 = mov %t17; %t18 = mov next@7; i@6 = mov %t18; jmp L1 -> B1
+  B3: label L2; %t19 = mov a@1; %t20 = mov s@3; %t21 = store %t19, 0, %t20; a@1 = mov %t21; %t22 = mov i@6; %t23 = >= %t22, 0; assert %t23; %t24 = mov s@3; %t25 = >= %t24, 0; assert %t25; ret s@3 -> 
+Граф конфликтов (временные):
+  %t10: ; цвет 0
+  %t11: ; цвет 0
+  %t12: ; цвет 0
+  %t13: %t14, %t15, %t16; цвет 0
+  %t14: %t13, %t15; цвет 1
+  %t15: %t13, %t14; цвет 2
+  %t16: %t13; цвет 1
+  %t17: ; цвет 0
+  %t18: ; цвет 0
+  %t19: %t20; цвет 0
+  %t20: %t19; цвет 1
+  %t21: ; цвет 0
+  %t22: ; цвет 0
+  %t23: ; цвет 0
+  %t24: ; цвет 0
+  %t25: ; цвет 0
+  %t4: ; цвет 0
+  %t5: ; цвет 0
+  %t8: %t9; цвет 0
+  %t9: %t8; цвет 1
+Метрики до: {'instructions': 34, 'temporaries': 20, 'colors': 3}
+Метрики после: {'instructions': 34, 'temporaries': 20, 'colors': 3}
+Результат до: 6
+Результат после: 6

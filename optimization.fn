@@ -1,0 +1,4 @@
+f() returns r: int {
+    var x = 2 + 3 * 4;
+    r = x + 0;
+}

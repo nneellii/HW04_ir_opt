@@ -1,0 +1,21 @@
+Подмножество Funny из HW2, дополненное необязательным типом локальной переменной.
+Program = Function+
+Function = ID '(' Params? ')' 'returns' (Param | '(' Params ')') ('requires' Expr)? ('ensures' Expr)? Block
+Params = Param (',' Param)*
+Param = ID ':' Type
+Type = ('int' | 'bool') ('[' ']')*
+Block = '{' Stmt* '}'
+Stmt = Block | 'if' '(' Expr ')' Stmt ('else' Stmt)? | 'while' '(' Expr ')' Stmt
+     | ('assert' | 'assume') Expr ';' | 'var' ID (':' Type)? ('=' Expr)? ';'
+     | ID ('[' Expr ']')* '=' Expr ';'
+Expr = And ('or' And)*
+And = Not ('and' Not)*
+Not = 'not' Not | Compare
+Compare = Add (('==' | '!=' | '<' | '<=' | '>' | '>=') Add)?
+Add = Mul (('+' | '-') Mul)*
+Mul = Unary (('*' | '/' | '%') Unary)*
+Unary = '-' Unary | Postfix
+Postfix = Primary ('[' Expr ']')*
+Primary = NUM | 'true' | 'false' | ID ('(' (Expr (',' Expr)*)? ')')? | '(' Expr ')'
+
+else относится к ближайшему if. Бинарные арифметические и логические операции левоассоциативны; сравнения неассоциативны. Алиасы &&, ||, ! обрабатывает лексер. Обновление массива превращается в Store. 
